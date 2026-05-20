@@ -1,22 +1,41 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TaxTrackr — Fintech tax-audit platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: transactions
+    description: Transaction operations
+  - name: categories
+    description: Transaction categories
+  - name: wallet
+    description: User wallet operations
+  - name: reports
+    description: Tax audit report operations
+  - name: notifications
+    description: SMS/Email notification ingestion
+  - name: payments
+    description: Paystack and Flutterwave payment operations
+  - name: dashboard
+    description: Dashboard summary and analytics
+  - name: admin
+    description: Admin operations
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +43,836 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── AUTH ─────────────────────────────────────────────────────────────────
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+    patch:
+      operationId: updateMe
+      tags: [auth]
+      summary: Update current user profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # ─── TRANSACTIONS ─────────────────────────────────────────────────────────
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List all transactions
+      parameters:
+        - in: query
+          name: type
+          schema:
+            type: string
+            enum: [income, expense]
+        - in: query
+          name: categoryId
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: month
+          schema:
+            type: ["string", "null"]
+          description: Format YYYY-MM
+        - in: query
+          name: search
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Transaction list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionListResponse"
+    post:
+      operationId: createTransaction
+      tags: [transactions]
+      summary: Create a transaction
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+
+  /transactions/summary:
+    get:
+      operationId: getTransactionSummary
+      tags: [transactions]
+      summary: Get income/expense summary
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionSummary"
+
+  /transactions/bulk-import:
+    post:
+      operationId: bulkImportTransactions
+      tags: [transactions]
+      summary: Bulk import transactions from SMS/email text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BulkImportInput"
+      responses:
+        "200":
+          description: Import result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BulkImportResult"
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a transaction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTransaction
+      tags: [transactions]
+      summary: Update a transaction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransactionUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Transaction"
+    delete:
+      operationId: deleteTransaction
+      tags: [transactions]
+      summary: Delete a transaction
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── CATEGORIES ───────────────────────────────────────────────────────────
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    patch:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Update a category
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CategoryUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+    delete:
+      operationId: deleteCategory
+      tags: [categories]
+      summary: Delete a category
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  # ─── WALLET ───────────────────────────────────────────────────────────────
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get current user wallet
+      responses:
+        "200":
+          description: Wallet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+
+  /wallet/fund:
+    post:
+      operationId: fundWallet
+      tags: [wallet]
+      summary: Initiate wallet funding via payment gateway
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FundWalletInput"
+      responses:
+        "200":
+          description: Payment initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentInitResponse"
+
+  /wallet/withdraw:
+    post:
+      operationId: withdrawFromWallet
+      tags: [wallet]
+      summary: Withdraw from wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WithdrawInput"
+      responses:
+        "200":
+          description: Withdrawal initiated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /wallet/history:
+    get:
+      operationId: getWalletHistory
+      tags: [wallet]
+      summary: Get wallet transaction history
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Wallet history
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WalletTransaction"
+
+  # ─── TAX REPORTS ──────────────────────────────────────────────────────────
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List tax audit reports
+      responses:
+        "200":
+          description: Reports list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TaxReport"
+
+  /reports/generate:
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate a monthly tax audit report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateReportInput"
+      responses:
+        "200":
+          description: Generated report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxReport"
+
+  /reports/{id}:
+    get:
+      operationId: getReport
+      tags: [reports]
+      summary: Get a tax report
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Tax report
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxReport"
+        "404":
+          description: Not found
+
+  # ─── NOTIFICATIONS ────────────────────────────────────────────────────────
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [notifications]
+      summary: List ingested notifications
+      parameters:
+        - in: query
+          name: processed
+          schema:
+            type: ["boolean", "null"]
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
+  /notifications/ingest:
+    post:
+      operationId: ingestNotification
+      tags: [notifications]
+      summary: Ingest an SMS or email notification text
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NotificationInput"
+      responses:
+        "200":
+          description: Ingested and parsed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Notification"
+
+  # ─── PAYMENTS ─────────────────────────────────────────────────────────────
+  /payments/paystack/initiate:
+    post:
+      operationId: initiatePaystackPayment
+      tags: [payments]
+      summary: Initiate a Paystack payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInitInput"
+      responses:
+        "200":
+          description: Payment URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentInitResponse"
+
+  /payments/paystack/verify:
+    post:
+      operationId: verifyPaystackPayment
+      tags: [payments]
+      summary: Verify a Paystack payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentVerifyInput"
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentVerifyResponse"
+
+  /payments/flutterwave/initiate:
+    post:
+      operationId: initiateFlutterwavePayment
+      tags: [payments]
+      summary: Initiate a Flutterwave payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentInitInput"
+      responses:
+        "200":
+          description: Payment URL
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentInitResponse"
+
+  /payments/flutterwave/verify:
+    post:
+      operationId: verifyFlutterwavePayment
+      tags: [payments]
+      summary: Verify a Flutterwave payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PaymentVerifyInput"
+      responses:
+        "200":
+          description: Verification result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentVerifyResponse"
+
+  /payments/webhook/paystack:
+    post:
+      operationId: paystackWebhook
+      tags: [payments]
+      summary: Handle Paystack webhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookPayload"
+      responses:
+        "200":
+          description: OK
+
+  /payments/webhook/flutterwave:
+    post:
+      operationId: flutterwaveWebhook
+      tags: [payments]
+      summary: Handle Flutterwave webhook
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WebhookPayload"
+      responses:
+        "200":
+          description: OK
+
+  # ─── DASHBOARD ────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard financial summary
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/monthly-breakdown:
+    get:
+      operationId: getMonthlyBreakdown
+      tags: [dashboard]
+      summary: Get monthly income vs expense breakdown (last 12 months)
+      responses:
+        "200":
+          description: Monthly breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MonthlyBreakdown"
+
+  /dashboard/category-breakdown:
+    get:
+      operationId: getCategoryBreakdown
+      tags: [dashboard]
+      summary: Get spending by category
+      parameters:
+        - in: query
+          name: month
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Category breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryBreakdown"
+
+  /dashboard/recent-transactions:
+    get:
+      operationId: getRecentTransactions
+      tags: [dashboard]
+      summary: Get recent transactions feed
+      responses:
+        "200":
+          description: Recent transactions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Transaction"
+
+  /dashboard/tax-liability:
+    get:
+      operationId: getTaxLiability
+      tags: [dashboard]
+      summary: Get estimated tax liability for the year
+      parameters:
+        - in: query
+          name: year
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Tax liability estimate
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TaxLiability"
+
+  # ─── ADMIN ────────────────────────────────────────────────────────────────
+  /admin/dashboard:
+    get:
+      operationId: getAdminDashboard
+      tags: [admin]
+      summary: Get admin platform-wide dashboard
+      responses:
+        "200":
+          description: Admin dashboard
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminDashboard"
+
+  /admin/users:
+    get:
+      operationId: listAdminUsers
+      tags: [admin]
+      summary: List all users (admin)
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: search
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: userType
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminUserListResponse"
+
+  /admin/users/{id}:
+    get:
+      operationId: getAdminUser
+      tags: [admin]
+      summary: Get a user (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateAdminUser
+      tags: [admin]
+      summary: Update a user (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminUserUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteAdminUser
+      tags: [admin]
+      summary: Delete a user (admin)
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
+
+  /admin/transactions:
+    get:
+      operationId: listAdminTransactions
+      tags: [admin]
+      summary: List all transactions (admin)
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: userId
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionListResponse"
+
+  /admin/reports:
+    get:
+      operationId: listAdminReports
+      tags: [admin]
+      summary: List all reports (admin)
+      responses:
+        "200":
+          description: All reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TaxReport"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +880,621 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required: [message]
+
+    # ─── AUTH SCHEMAS ────────────────────────────────────────────────────────
+    RegisterInput:
+      type: object
+      required: [email, password, name, userType]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        name:
+          type: string
+        userType:
+          type: string
+          enum: [personal, business, freelancer]
+        businessName:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    # ─── USER SCHEMAS ────────────────────────────────────────────────────────
+    User:
+      type: object
+      required: [id, email, name, userType, isAdmin, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        userType:
+          type: string
+          enum: [personal, business, freelancer]
+        businessName:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        isAdmin:
+          type: boolean
+        isActive:
+          type: boolean
+        avatarUrl:
+          type: ["string", "null"]
+        taxId:
+          type: ["string", "null"]
+        currency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    UserUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        businessName:
+          type: ["string", "null"]
+        taxId:
+          type: ["string", "null"]
+        currency:
+          type: ["string", "null"]
+        userType:
+          type: ["string", "null"]
+
+    AdminUserUpdate:
+      type: object
+      properties:
+        isAdmin:
+          type: ["boolean", "null"]
+        isActive:
+          type: ["boolean", "null"]
+        userType:
+          type: ["string", "null"]
+
+    AdminUserListResponse:
+      type: object
+      required: [users, total, page, limit]
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    # ─── TRANSACTION SCHEMAS ─────────────────────────────────────────────────
+    Transaction:
+      type: object
+      required: [id, userId, type, amount, description, date, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        type:
+          type: string
+          enum: [income, expense]
+        amount:
+          type: number
+        currency:
+          type: string
+        description:
+          type: string
+        source:
+          type: ["string", "null"]
+          enum: [manual, sms, email, bank_notification, null]
+        categoryId:
+          type: ["integer", "null"]
+        categoryName:
+          type: ["string", "null"]
+        isDeductible:
+          type: boolean
+        isTaxable:
+          type: boolean
+        reference:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        date:
+          type: string
+          format: date
+        createdAt:
+          type: string
+          format: date-time
+
+    TransactionInput:
+      type: object
+      required: [type, amount, description, date]
+      properties:
+        type:
+          type: string
+          enum: [income, expense]
+        amount:
+          type: number
+        currency:
+          type: ["string", "null"]
+        description:
+          type: string
+        categoryId:
+          type: ["integer", "null"]
+        isDeductible:
+          type: ["boolean", "null"]
+        isTaxable:
+          type: ["boolean", "null"]
+        notes:
+          type: ["string", "null"]
+        date:
+          type: string
+          format: date
+        source:
+          type: ["string", "null"]
+
+    TransactionUpdate:
+      type: object
+      properties:
+        type:
+          type: ["string", "null"]
+        amount:
+          type: ["number", "null"]
+        description:
+          type: ["string", "null"]
+        categoryId:
+          type: ["integer", "null"]
+        isDeductible:
+          type: ["boolean", "null"]
+        isTaxable:
+          type: ["boolean", "null"]
+        notes:
+          type: ["string", "null"]
+        date:
+          type: ["string", "null"]
+
+    TransactionListResponse:
+      type: object
+      required: [transactions, total, page, limit]
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    TransactionSummary:
+      type: object
+      required: [totalIncome, totalExpense, netIncome, deductibleExpenses, taxableIncome]
+      properties:
+        totalIncome:
+          type: number
+        totalExpense:
+          type: number
+        netIncome:
+          type: number
+        deductibleExpenses:
+          type: number
+        taxableIncome:
+          type: number
+        month:
+          type: ["string", "null"]
+
+    BulkImportInput:
+      type: object
+      required: [text, source]
+      properties:
+        text:
+          type: string
+        source:
+          type: string
+          enum: [sms, email, bank_notification]
+
+    BulkImportResult:
+      type: object
+      required: [imported, failed, transactions]
+      properties:
+        imported:
+          type: integer
+        failed:
+          type: integer
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+
+    # ─── CATEGORY SCHEMAS ─────────────────────────────────────────────────────
+    Category:
+      type: object
+      required: [id, name, type, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: ["integer", "null"]
+        name:
+          type: string
+        type:
+          type: string
+          enum: [income, expense, both]
+        color:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        isDefault:
+          type: boolean
+        taxDeductible:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    CategoryInput:
+      type: object
+      required: [name, type]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [income, expense, both]
+        color:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        taxDeductible:
+          type: ["boolean", "null"]
+
+    CategoryUpdate:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        color:
+          type: ["string", "null"]
+        icon:
+          type: ["string", "null"]
+        taxDeductible:
+          type: ["boolean", "null"]
+
+    # ─── WALLET SCHEMAS ────────────────────────────────────────────────────────
+    Wallet:
+      type: object
+      required: [id, userId, balance, currency, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        balance:
+          type: number
+        currency:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    FundWalletInput:
+      type: object
+      required: [amount, gateway]
+      properties:
+        amount:
+          type: number
+        gateway:
+          type: string
+          enum: [paystack, flutterwave]
+        currency:
+          type: ["string", "null"]
+
+    WithdrawInput:
+      type: object
+      required: [amount, bankCode, accountNumber, accountName]
+      properties:
+        amount:
+          type: number
+        bankCode:
+          type: string
+        accountNumber:
+          type: string
+        accountName:
+          type: string
+
+    WalletTransaction:
+      type: object
+      required: [id, walletId, type, amount, description, createdAt]
+      properties:
+        id:
+          type: integer
+        walletId:
+          type: integer
+        type:
+          type: string
+          enum: [credit, debit]
+        amount:
+          type: number
+        description:
+          type: string
+        reference:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, completed, failed]
+        createdAt:
+          type: string
+          format: date-time
+
+    # ─── PAYMENT SCHEMAS ───────────────────────────────────────────────────────
+    PaymentInitInput:
+      type: object
+      required: [amount, email]
+      properties:
+        amount:
+          type: number
+        email:
+          type: string
+        currency:
+          type: ["string", "null"]
+        metadata:
+          type: ["object", "null"]
+
+    PaymentInitResponse:
+      type: object
+      required: [paymentUrl, reference]
+      properties:
+        paymentUrl:
+          type: string
+        reference:
+          type: string
+        accessCode:
+          type: ["string", "null"]
+
+    PaymentVerifyInput:
+      type: object
+      required: [reference]
+      properties:
+        reference:
+          type: string
+
+    PaymentVerifyResponse:
+      type: object
+      required: [status, amount, reference]
+      properties:
+        status:
+          type: string
+          enum: [success, failed, pending]
+        amount:
+          type: number
+        reference:
+          type: string
+        message:
+          type: ["string", "null"]
+
+    # ─── REPORT SCHEMAS ────────────────────────────────────────────────────────
+    TaxReport:
+      type: object
+      required: [id, userId, period, totalIncome, totalExpense, netIncome, taxableIncome, deductibleExpenses, estimatedTax, status, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        period:
+          type: string
+          description: Format YYYY-MM
+        totalIncome:
+          type: number
+        totalExpense:
+          type: number
+        netIncome:
+          type: number
+        taxableIncome:
+          type: number
+        deductibleExpenses:
+          type: number
+        estimatedTax:
+          type: number
+        status:
+          type: string
+          enum: [draft, final]
+        notes:
+          type: ["string", "null"]
+        categoryBreakdown:
+          type: ["object", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    GenerateReportInput:
+      type: object
+      required: [period]
+      properties:
+        period:
+          type: string
+          description: Format YYYY-MM
+        notes:
+          type: ["string", "null"]
+
+    # ─── NOTIFICATION SCHEMAS ─────────────────────────────────────────────────
+    Notification:
+      type: object
+      required: [id, userId, source, rawText, processed, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        source:
+          type: string
+          enum: [sms, email, bank_notification]
+        rawText:
+          type: string
+        processed:
+          type: boolean
+        parsedAmount:
+          type: ["number", "null"]
+        parsedType:
+          type: ["string", "null"]
+        parsedDescription:
+          type: ["string", "null"]
+        transactionId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    NotificationInput:
+      type: object
+      required: [source, text]
+      properties:
+        source:
+          type: string
+          enum: [sms, email, bank_notification]
+        text:
+          type: string
+
+    # ─── DASHBOARD SCHEMAS ────────────────────────────────────────────────────
+    DashboardSummary:
+      type: object
+      required: [totalIncome, totalExpense, netIncome, walletBalance, transactionCount, deductibleExpenses, taxableIncome]
+      properties:
+        totalIncome:
+          type: number
+        totalExpense:
+          type: number
+        netIncome:
+          type: number
+        walletBalance:
+          type: number
+        transactionCount:
+          type: integer
+        deductibleExpenses:
+          type: number
+        taxableIncome:
+          type: number
+        month:
+          type: ["string", "null"]
+
+    MonthlyBreakdown:
+      type: object
+      required: [month, income, expense, net]
+      properties:
+        month:
+          type: string
+        income:
+          type: number
+        expense:
+          type: number
+        net:
+          type: number
+
+    CategoryBreakdown:
+      type: object
+      required: [categoryId, categoryName, amount, percentage, transactionCount]
+      properties:
+        categoryId:
+          type: ["integer", "null"]
+        categoryName:
+          type: string
+        amount:
+          type: number
+        percentage:
+          type: number
+        transactionCount:
+          type: integer
+
+    TaxLiability:
+      type: object
+      required: [year, totalIncome, deductibleExpenses, taxableIncome, estimatedTax, effectiveRate]
+      properties:
+        year:
+          type: integer
+        totalIncome:
+          type: number
+        deductibleExpenses:
+          type: number
+        taxableIncome:
+          type: number
+        estimatedTax:
+          type: number
+        effectiveRate:
+          type: number
+
+    WebhookPayload:
+      type: object
+      additionalProperties: true
+      properties:
+        event:
+          type: ["string", "null"]
+        data:
+          type: ["object", "null"]
+
+    # ─── ADMIN SCHEMAS ────────────────────────────────────────────────────────
+    AdminDashboard:
+      type: object
+      required: [totalUsers, activeUsers, totalTransactions, totalReports, totalWalletBalance, usersByType, recentSignups]
+      properties:
+        totalUsers:
+          type: integer
+        activeUsers:
+          type: integer
+        totalTransactions:
+          type: integer
+        totalReports:
+          type: integer
+        totalWalletBalance:
+          type: number
+        usersByType:
+          type: object
+          properties:
+            personal:
+              type: integer
+            business:
+              type: integer
+            freelancer:
+              type: integer
+          required: [personal, business, freelancer]
+        recentSignups:
+          type: integer
+          description: Signups in last 30 days
+        monthlyTransactionVolume:
+          type: number
