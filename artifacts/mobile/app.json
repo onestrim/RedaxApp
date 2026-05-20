@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "TaxTrackr — Mobile App",
-    "slug": "mobile",
+    "name": "Redax - Best Nigeria Tax Management App",
+    "slug": "redaxbestnigeriataxmanagementapp",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "redaxbestnigeriataxmanagementapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "splash": {
@@ -14,11 +14,14 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.redaxbestnigeriataxmanagementapp.app"
     },
-    "android": {},
+    "android": {
+      "package": "com.redaxbestnigeriataxmanagementapp.app"
+    },
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       [
