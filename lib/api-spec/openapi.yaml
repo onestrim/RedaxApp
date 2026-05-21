@@ -567,6 +567,29 @@ paths:
                 items:
                   $ref: "#/components/schemas/Notification"
 
+  /notifications/push-token:
+    post:
+      operationId: registerPushToken
+      tags: [notifications]
+      summary: Register an Expo push notification token for the current user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PushTokenInput"
+      responses:
+        "200":
+          description: Token registered
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok]
+                properties:
+                  ok:
+                    type: boolean
+
   /notifications/ingest:
     post:
       operationId: ingestNotification
@@ -1323,16 +1346,16 @@ components:
 
     WithdrawInput:
       type: object
-      required: [amount, bankCode, accountNumber, accountName]
+      required: [amount]
       properties:
         amount:
           type: number
         bankCode:
-          type: string
+          type: ["string", "null"]
         accountNumber:
-          type: string
+          type: ["string", "null"]
         accountName:
-          type: string
+          type: ["string", "null"]
 
     WalletTransaction:
       type: object
@@ -1476,6 +1499,15 @@ components:
         createdAt:
           type: string
           format: date-time
+
+    PushTokenInput:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+        platform:
+          type: string
 
     NotificationInput:
       type: object

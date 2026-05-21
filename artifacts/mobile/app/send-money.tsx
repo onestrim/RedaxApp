@@ -183,7 +183,7 @@ export default function SendMoneyScreen() {
             {fmtAmount(Number(amount))} has been sent to {resolvedUser?.name}
           </Text>
           <Text style={s.successRef}>Ref: {txRef}</Text>
-          <Pressable style={s.doneBtn} onPress={() => router.replace("/(tabs)/")}>
+          <Pressable style={s.doneBtn} onPress={() => router.replace("/" as never)}>
             <Text style={s.doneBtnText}>Back to Home</Text>
           </Pressable>
         </View>

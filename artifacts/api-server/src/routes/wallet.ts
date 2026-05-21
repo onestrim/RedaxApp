@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, walletsTable, walletTransactionsTable, usersTable } from "@workspace/db";
 import { eq, desc, or } from "drizzle-orm";
 import { requireAuth } from "../middlewares/auth";
+import { sendPushNotification } from "../utils/push-notifications";
 
 const router = Router();
 
@@ -144,14 +145,34 @@ router.post("/wallet/transfer", requireAuth, async (req, res) => {
     status: "completed",
   });
 
+  const [sender] = await db.select().from(usersTable).where(eq(usersTable.id, senderId)).limit(1);
+  const senderName = sender?.name ?? "Someone";
+
   await db.insert(walletTransactionsTable).values({
     walletId: recipientWallet.id,
     type: "credit",
     amount: String(amount),
-    description: `Transfer from ${(await db.select().from(usersTable).where(eq(usersTable.id, senderId)).limit(1))[0]?.name ?? "User"}`,
+    description: `Transfer from ${senderName}`,
     reference,
     status: "completed",
   });
+
+  const fmt = (n: number) => `₦${n.toLocaleString("en-NG", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+  await Promise.all([
+    sendPushNotification(
+      recipient.id,
+      "💰 Money Received",
+      `You received ${fmt(amount)} from ${senderName}`,
+      { type: "credit", amount, reference },
+    ),
+    sendPushNotification(
+      senderId,
+      "✅ Transfer Sent",
+      `${fmt(amount)} sent to ${recipient.name} successfully`,
+      { type: "debit", amount, reference },
+    ),
+  ]);
 
   res.json({ message: "Transfer successful", reference, recipientName: recipient.name });
 });

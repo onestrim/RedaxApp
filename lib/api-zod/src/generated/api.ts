@@ -408,9 +408,9 @@ export const FundWalletResponse = zod.object({
  */
 export const WithdrawFromWalletBody = zod.object({
   "amount": zod.number(),
-  "bankCode": zod.string(),
-  "accountNumber": zod.string(),
-  "accountName": zod.string()
+  "bankCode": zod.string().nullish(),
+  "accountNumber": zod.string().nullish(),
+  "accountName": zod.string().nullish()
 })
 
 export const WithdrawFromWalletResponse = zod.object({
@@ -566,6 +566,19 @@ export const ListNotificationsResponseItem = zod.object({
   "createdAt": zod.coerce.date()
 })
 export const ListNotificationsResponse = zod.array(ListNotificationsResponseItem)
+
+
+/**
+ * @summary Register an Expo push notification token for the current user
+ */
+export const RegisterPushTokenBody = zod.object({
+  "token": zod.string(),
+  "platform": zod.string().optional()
+})
+
+export const RegisterPushTokenResponse = zod.object({
+  "ok": zod.boolean()
+})
 
 
 /**

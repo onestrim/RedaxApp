@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { db, notificationsTable, transactionsTable } from "@workspace/db";
+import { db, notificationsTable, transactionsTable, pushTokensTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requireAuth } from "../middlewares/auth";
 
@@ -19,6 +19,17 @@ function parseNotificationText(text: string): { type: "income" | "expense"; amou
   const description = text.slice(0, 200);
   return { type, amount, description };
 }
+
+router.post("/notifications/push-token", requireAuth, async (req, res) => {
+  const userId = req.user!.userId;
+  const { token, platform } = req.body as { token?: string; platform?: string };
+  if (!token) { res.status(400).json({ error: "token required" }); return; }
+  await db
+    .insert(pushTokensTable)
+    .values({ userId, token, platform: platform ?? "expo" })
+    .onConflictDoUpdate({ target: pushTokensTable.token, set: { userId } });
+  res.json({ ok: true });
+});
 
 router.get("/notifications", requireAuth, async (req, res) => {
   const userId = req.user!.userId;

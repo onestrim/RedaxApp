@@ -40,7 +40,7 @@ export default function ReportsScreen() {
   const handleGenerate = async () => {
     setGenerating(true);
     try {
-      await genMut.mutateAsync({ data: { month } });
+      await genMut.mutateAsync({ data: { period: month } });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setShowGen(false);
       refetch();

@@ -1,6 +1,6 @@
 import { AppLayout } from "@/components/layout";
 import { useAuth } from "@/hooks/use-auth";
-import { useGetDashboardSummary, useGetMonthlyBreakdown, useGetCategoryBreakdown, useGetRecentTransactions, useGetTaxLiability } from "@workspace/api-client-react";
+import { useGetDashboardSummary, useGetMonthlyBreakdown, useGetCategoryBreakdown, useGetRecentTransactions, useGetTaxLiability, getGetDashboardSummaryQueryKey, getGetRecentTransactionsQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -18,10 +18,10 @@ const COLORS = ["#3b82f6", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"
 
 export default function DashboardPage() {
   const { user } = useAuth();
-  const { data: summary, isLoading: sumLoading } = useGetDashboardSummary();
+  const { data: summary, isLoading: sumLoading } = useGetDashboardSummary(undefined, { query: { queryKey: getGetDashboardSummaryQueryKey(), refetchInterval: 15_000 } });
   const { data: monthly, isLoading: monthlyLoading } = useGetMonthlyBreakdown();
   const { data: categories } = useGetCategoryBreakdown();
-  const { data: recent } = useGetRecentTransactions();
+  const { data: recent } = useGetRecentTransactions({ query: { queryKey: getGetRecentTransactionsQueryKey(), refetchInterval: 15_000 } });
   const { data: taxLiability } = useGetTaxLiability();
   const [copiedField, setCopiedField] = useState<"username" | "account" | null>(null);
 

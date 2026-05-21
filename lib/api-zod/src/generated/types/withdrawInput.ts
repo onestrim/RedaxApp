@@ -8,7 +8,10 @@
 
 export interface WithdrawInput {
   amount: number;
-  bankCode: string;
-  accountNumber: string;
-  accountName: string;
+  /** @nullable */
+  bankCode?: string | null;
+  /** @nullable */
+  accountNumber?: string | null;
+  /** @nullable */
+  accountName?: string | null;
 }

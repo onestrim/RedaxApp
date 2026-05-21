@@ -342,9 +342,12 @@ export interface FundWalletInput {
 
 export interface WithdrawInput {
   amount: number;
-  bankCode: string;
-  accountNumber: string;
-  accountName: string;
+  /** @nullable */
+  bankCode?: string | null;
+  /** @nullable */
+  accountNumber?: string | null;
+  /** @nullable */
+  accountName?: string | null;
 }
 
 export type WalletTransactionType = typeof WalletTransactionType[keyof typeof WalletTransactionType];
@@ -481,6 +484,11 @@ export interface Notification {
   /** @nullable */
   transactionId?: number | null;
   createdAt: string;
+}
+
+export interface PushTokenInput {
+  token: string;
+  platform?: string;
 }
 
 export type NotificationInputSource = typeof NotificationInputSource[keyof typeof NotificationInputSource];
@@ -625,6 +633,10 @@ export type ListNotificationsParams = {
  * @nullable
  */
 processed?: boolean | null;
+};
+
+export type RegisterPushToken200 = {
+  ok: boolean;
 };
 
 export type GetDashboardSummaryParams = {

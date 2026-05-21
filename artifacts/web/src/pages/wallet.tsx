@@ -1,5 +1,5 @@
 import { AppLayout } from "@/components/layout";
-import { useGetWallet, useGetWalletHistory, useFundWallet, useWithdrawFromWallet, getGetWalletQueryKey } from "@workspace/api-client-react";
+import { useGetWallet, useGetWalletHistory, useFundWallet, useWithdrawFromWallet, getGetWalletQueryKey, getGetWalletHistoryQueryKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,8 +22,8 @@ export default function WalletPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { data: wallet, isLoading } = useGetWallet();
-  const { data: history } = useGetWalletHistory();
+  const { data: wallet, isLoading } = useGetWallet({ query: { queryKey: getGetWalletQueryKey(), refetchInterval: 15_000 } });
+  const { data: history } = useGetWalletHistory(undefined, { query: { queryKey: getGetWalletHistoryQueryKey(), refetchInterval: 15_000 } });
   const fundMutation = useFundWallet();
   const withdrawMutation = useWithdrawFromWallet();
 

@@ -20,6 +20,7 @@ import {
   useDeleteTransaction,
   useUpdateTransaction,
   useListCategories,
+  getGetTransactionQueryKey,
 } from "@workspace/api-client-react";
 import { useColors } from "@/hooks/useColors";
 
@@ -33,7 +34,7 @@ export default function TransactionDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const isNew = id === "new";
 
-  const { data: tx, isLoading } = useGetTransaction(Number(id), { query: { enabled: !isNew } });
+  const { data: tx, isLoading } = useGetTransaction(Number(id), { query: { enabled: !isNew, queryKey: getGetTransactionQueryKey(Number(id)) } });
   const { data: categories } = useListCategories();
   const deleteMut = useDeleteTransaction();
   const updateMut = useUpdateTransaction();

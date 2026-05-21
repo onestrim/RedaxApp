@@ -11,8 +11,10 @@ import {
   useRegister,
   getGetMeQueryKey,
   useDeleteMe,
+  useRegisterPushToken,
 } from "@workspace/api-client-react";
 import type { User, LoginInput, RegisterInput } from "@workspace/api-client-react";
+import { registerForPushNotificationsAsync } from "@/app/_layout";
 
 const TOKEN_KEY = "taxtrackr_token";
 
@@ -62,13 +64,28 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const registerMutation = useRegister();
   const logoutMutation = useLogout();
   const deleteMeMutation = useDeleteMe();
+  const registerPushTokenMutation = useRegisterPushToken();
+
+  const registerPushToken = async () => {
+    try {
+      const expoPushToken = await registerForPushNotificationsAsync();
+      if (expoPushToken) {
+        await registerPushTokenMutation.mutateAsync({
+          data: { token: expoPushToken, platform: "expo" },
+        });
+      }
+    } catch {
+      // non-fatal — notifications may not be available in all environments
+    }
+  };
 
   const handleLogin = async (data: LoginInput) => {
     const res = await loginMutation.mutateAsync({ data });
     await AsyncStorage.setItem(TOKEN_KEY, res.token);
     setToken(res.token);
     queryClient.setQueryData(getGetMeQueryKey(), res.user);
-    router.replace("/(tabs)/");
+    router.replace("/" as never);
+    registerPushToken();
   };
 
   const handleRegister = async (data: RegisterInput) => {
@@ -76,7 +93,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(TOKEN_KEY, res.token);
     setToken(res.token);
     queryClient.setQueryData(getGetMeQueryKey(), res.user);
-    router.replace("/(tabs)/");
+    router.replace("/" as never);
+    registerPushToken();
   };
 
   const handleLogout = async () => {

@@ -150,8 +150,8 @@ export default function DashboardScreen() {
 
   const firstName = user?.name?.split(" ")[0] ?? "there";
   const income = Number(summary?.totalIncome ?? 0);
-  const expenses = Number(summary?.totalExpenses ?? 0);
-  const taxEst = Number(summary?.estimatedTax ?? 0);
+  const expenses = Number(summary?.totalExpense ?? 0);
+  const taxEst = 0;
   const txCount = Number(summary?.transactionCount ?? 0);
 
   const quickActions = [
