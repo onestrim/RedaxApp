@@ -25,7 +25,7 @@ export default function LandingPage() {
       {/* Nav */}
       <nav className="border-b border-border sticky top-0 bg-background/95 backdrop-blur z-40">
         <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <span className="text-xl font-bold text-primary tracking-tight">TaxTrackr</span>
+          <span className="text-xl font-bold text-primary tracking-tight">Redax</span>
           <div className="flex items-center gap-3">
             <Link href="/login"><Button variant="ghost" size="sm">Sign in</Button></Link>
             <Link href="/register"><Button size="sm">Get started</Button></Link>
@@ -41,7 +41,7 @@ export default function LandingPage() {
           <span className="text-primary">Without an accountant.</span>
         </h1>
         <p className="text-xl text-muted-foreground max-w-2xl mx-auto mb-10">
-          TaxTrackr automatically tracks your transactions from SMS, email, and bank notifications, 
+          Redax automatically tracks your transactions from SMS, email, and bank notifications, 
           categorizes them intelligently, and generates monthly tax audit reports — ready for FIRS.
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -125,7 +125,7 @@ export default function LandingPage() {
       {/* Footer */}
       <footer className="border-t border-border py-8">
         <div className="max-w-6xl mx-auto px-4 text-center text-sm text-muted-foreground">
-          <span className="font-semibold text-foreground">TaxTrackr</span> — Stay audit-ready. &copy; {new Date().getFullYear()}
+          <span className="font-semibold text-foreground">Redax</span> — Stay audit-ready. &copy; {new Date().getFullYear()}
         </div>
       </footer>
     </div>

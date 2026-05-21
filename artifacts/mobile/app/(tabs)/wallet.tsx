@@ -21,6 +21,7 @@ import {
   useFundWallet,
   useWithdrawFromWallet,
 } from "@workspace/api-client-react";
+import { router } from "expo-router";
 import { useColors } from "@/hooks/useColors";
 
 function fmtAmount(n: number) {
@@ -108,7 +109,7 @@ export default function WalletScreen() {
     },
     balanceLabel: { fontSize: 13, fontFamily: "Inter_500Medium", color: "#ffffff99", marginBottom: 4 },
     balanceAmt: { fontSize: 32, fontFamily: "Inter_700Bold", color: "#ffffff", marginBottom: 16 },
-    actionRow: { flexDirection: "row", gap: 12 },
+    actionRow: { flexDirection: "row", gap: 8 },
     actionBtn: {
       flex: 1,
       flexDirection: "row",
@@ -186,6 +187,10 @@ export default function WalletScreen() {
           <Text style={s.balanceLabel}>Available Balance</Text>
           <Text style={s.balanceAmt}>{fmtAmount(Number(walletData?.balance ?? 0))}</Text>
           <View style={s.actionRow}>
+            <Pressable style={s.actionBtn} onPress={() => router.push("/send-money")}>
+              <Feather name="send" size={16} color="#ffffff" />
+              <Text style={s.actionBtnText}>Send</Text>
+            </Pressable>
             <Pressable style={s.actionBtn} onPress={() => { setAmount(""); setShowFund(true); }}>
               <Feather name="arrow-down-circle" size={18} color="#fff" />
               <Text style={s.actionBtnText}>Fund</Text>

@@ -4,10 +4,11 @@ import { useGetDashboardSummary, useGetMonthlyBreakdown, useGetCategoryBreakdown
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import { TrendingUp, TrendingDown, Wallet, Receipt, FileText, AlertTriangle } from "lucide-react";
+import { TrendingUp, TrendingDown, Wallet, Receipt, FileText, AlertTriangle, Copy, CheckCheck } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, Legend } from "recharts";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 function fmt(n: number) {
   return `₦${n.toLocaleString("en-NG", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
@@ -22,13 +23,46 @@ export default function DashboardPage() {
   const { data: categories } = useGetCategoryBreakdown();
   const { data: recent } = useGetRecentTransactions();
   const { data: taxLiability } = useGetTaxLiability();
+  const [copiedField, setCopiedField] = useState<"username" | "account" | null>(null);
+
+  const copyToClipboard = (text: string, field: "username" | "account") => {
+    navigator.clipboard.writeText(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField(null), 2000);
+  };
 
   return (
     <AppLayout>
       <div className="space-y-6">
-        <div>
-          <h1 className="text-2xl font-bold">Good day, {user?.name?.split(" ")[0]}</h1>
-          <p className="text-muted-foreground text-sm mt-1">Here's your financial overview</p>
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold">Good day, {user?.name?.split(" ")[0]} 👋</h1>
+            <p className="text-muted-foreground text-sm mt-1">Here's your financial overview</p>
+          </div>
+          {(user?.username || user?.accountNumber) && (
+            <div className="flex gap-3 text-sm">
+              {user?.username && (
+                <button
+                  onClick={() => copyToClipboard(user.username!, "username")}
+                  className="flex items-center gap-2 bg-primary/8 border border-primary/20 rounded-xl px-3 py-2 hover:bg-primary/12 transition-colors"
+                >
+                  <span className="text-muted-foreground text-xs font-medium">@</span>
+                  <span className="font-semibold text-foreground">{user.username}</span>
+                  {copiedField === "username" ? <CheckCheck className="h-3 w-3 text-accent" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
+                </button>
+              )}
+              {user?.accountNumber && (
+                <button
+                  onClick={() => copyToClipboard(user.accountNumber!, "account")}
+                  className="flex items-center gap-2 bg-primary/8 border border-primary/20 rounded-xl px-3 py-2 hover:bg-primary/12 transition-colors"
+                >
+                  <span className="text-muted-foreground text-xs font-medium">Acct</span>
+                  <span className="font-semibold font-mono text-foreground">{user.accountNumber}</span>
+                  {copiedField === "account" ? <CheckCheck className="h-3 w-3 text-accent" /> : <Copy className="h-3 w-3 text-muted-foreground" />}
+                </button>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Summary Cards */}

@@ -11,6 +11,10 @@ export interface User {
   id: number;
   email: string;
   name: string;
+  /** @nullable */
+  username?: string | null;
+  /** @nullable */
+  accountNumber?: string | null;
   userType: UserUserType;
   /** @nullable */
   businessName?: string | null;

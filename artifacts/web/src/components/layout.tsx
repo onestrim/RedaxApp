@@ -42,7 +42,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
       {/* Mobile Header */}
       <div className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card">
-        <Link href="/dashboard" className="text-xl font-bold text-primary tracking-tight">TaxTrackr</Link>
+        <Link href="/dashboard" className="text-xl font-bold text-primary tracking-tight">Redax</Link>
         <Button variant="ghost" size="icon" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
           {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </Button>
@@ -54,7 +54,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
       )}>
         <div className="p-6 hidden md:block">
-          <Link href="/dashboard" className="text-2xl font-bold text-primary tracking-tight">TaxTrackr</Link>
+          <Link href="/dashboard" className="text-2xl font-bold text-primary tracking-tight">Redax</Link>
         </div>
 
         <div className="flex-1 overflow-y-auto py-4 px-3 space-y-1">

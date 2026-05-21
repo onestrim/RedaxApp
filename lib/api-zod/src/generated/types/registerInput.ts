@@ -11,7 +11,12 @@ export interface RegisterInput {
   email: string;
   /** @minLength 8 */
   password: string;
-  name: string;
+  /** @nullable */
+  name?: string | null;
+  /** @nullable */
+  fullName?: string | null;
+  /** @nullable */
+  username?: string | null;
   userType: RegisterInputUserType;
   /** @nullable */
   businessName?: string | null;

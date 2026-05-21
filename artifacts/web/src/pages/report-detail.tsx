@@ -22,7 +22,7 @@ function Row({ label, value, highlight }: { label: string; value: string; highli
 
 export default function ReportDetailPage({ params }: { params: { id: string } }) {
   const { data: report, isLoading } = useGetReport(parseInt(params.id), {
-    query: { enabled: !!params.id }
+    query: { enabled: !!params.id, queryKey: ["/api/reports", params.id] }
   });
 
   return (

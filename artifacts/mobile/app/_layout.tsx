@@ -35,11 +35,19 @@ function RootLayoutNav() {
       <Stack.Screen name="auth/register" options={{ headerShown: false }} />
       <Stack.Screen
         name="transaction/[id]"
-        options={{ title: "Transaction", headerTintColor: "#1a56c4" }}
+        options={{ headerShown: false }}
       />
       <Stack.Screen
         name="report/[id]"
-        options={{ title: "Tax Report", headerTintColor: "#1a56c4" }}
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="send-money"
+        options={{ headerShown: false }}
+      />
+      <Stack.Screen
+        name="scan-receipt"
+        options={{ headerShown: false }}
       />
     </Stack>
   );

@@ -44,6 +44,7 @@ import type {
   ListNotificationsParams,
   ListTransactionsParams,
   LoginInput,
+  LookupWalletUserParams,
   MessageResponse,
   MonthlyBreakdown,
   Notification,
@@ -60,9 +61,12 @@ import type {
   TransactionListResponse,
   TransactionSummary,
   TransactionUpdate,
+  TransferInput,
+  TransferResponse,
   User,
   UserUpdate,
   Wallet,
+  WalletLookupResponse,
   WalletTransaction,
   WebhookPayload,
   WithdrawInput
@@ -515,6 +519,76 @@ export const useUpdateMe = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getUpdateMeMutationOptions(options));
+    }
+
+export const getDeleteMeUrl = () => {
+
+
+
+
+  return `/api/auth/me`
+}
+
+/**
+ * @summary Delete current user account
+ */
+export const deleteMe = async ( options?: RequestInit): Promise<MessageResponse> => {
+
+  return customFetch<MessageResponse>(getDeleteMeUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getDeleteMeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMe>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof deleteMe>>, TError,void, TContext> => {
+
+const mutationKey = ['deleteMe'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof deleteMe>>, void> = () => {
+
+
+          return  deleteMe(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DeleteMeMutationResult = NonNullable<Awaited<ReturnType<typeof deleteMe>>>
+
+    export type DeleteMeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Delete current user account
+ */
+export const useDeleteMe = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteMe>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof deleteMe>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getDeleteMeMutationOptions(options));
     }
 
 export const getListTransactionsUrl = (params?: ListTransactionsParams,) => {
@@ -1553,6 +1627,161 @@ export const useWithdrawFromWallet = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getWithdrawFromWalletMutationOptions(options));
+    }
+
+export const getLookupWalletUserUrl = (params: LookupWalletUserParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString())
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/wallet/lookup?${stringifiedParams}` : `/api/wallet/lookup`
+}
+
+/**
+ * @summary Look up a user by username or account number
+ */
+export const lookupWalletUser = async (params: LookupWalletUserParams, options?: RequestInit): Promise<WalletLookupResponse> => {
+
+  return customFetch<WalletLookupResponse>(getLookupWalletUserUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getLookupWalletUserQueryKey = (params?: LookupWalletUserParams,) => {
+    return [
+    `/api/wallet/lookup`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getLookupWalletUserQueryOptions = <TData = Awaited<ReturnType<typeof lookupWalletUser>>, TError = ErrorType<void>>(params: LookupWalletUserParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof lookupWalletUser>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getLookupWalletUserQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof lookupWalletUser>>> = ({ signal }) => lookupWalletUser(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof lookupWalletUser>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type LookupWalletUserQueryResult = NonNullable<Awaited<ReturnType<typeof lookupWalletUser>>>
+export type LookupWalletUserQueryError = ErrorType<void>
+
+
+/**
+ * @summary Look up a user by username or account number
+ */
+
+export function useLookupWalletUser<TData = Awaited<ReturnType<typeof lookupWalletUser>>, TError = ErrorType<void>>(
+ params: LookupWalletUserParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof lookupWalletUser>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getLookupWalletUserQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getTransferFundsUrl = () => {
+
+
+
+
+  return `/api/wallet/transfer`
+}
+
+/**
+ * @summary Transfer funds to another user
+ */
+export const transferFunds = async (transferInput: TransferInput, options?: RequestInit): Promise<TransferResponse> => {
+
+  return customFetch<TransferResponse>(getTransferFundsUrl(),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      transferInput,)
+  }
+);}
+
+
+
+
+export const getTransferFundsMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transferFunds>>, TError,{data: BodyType<TransferInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof transferFunds>>, TError,{data: BodyType<TransferInput>}, TContext> => {
+
+const mutationKey = ['transferFunds'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof transferFunds>>, {data: BodyType<TransferInput>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  transferFunds(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TransferFundsMutationResult = NonNullable<Awaited<ReturnType<typeof transferFunds>>>
+    export type TransferFundsMutationBody = BodyType<TransferInput>
+    export type TransferFundsMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Transfer funds to another user
+ */
+export const useTransferFunds = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof transferFunds>>, TError,{data: BodyType<TransferInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof transferFunds>>,
+        TError,
+        {data: BodyType<TransferInput>},
+        TContext
+      > => {
+      return useMutation(getTransferFundsMutationOptions(options));
     }
 
 export const getGetWalletHistoryUrl = (params?: GetWalletHistoryParams,) => {

@@ -26,7 +26,9 @@ export const registerBodyPasswordMin = 8;
 export const RegisterBody = zod.object({
   "email": zod.string().email(),
   "password": zod.string().min(registerBodyPasswordMin),
-  "name": zod.string(),
+  "name": zod.string().nullish(),
+  "fullName": zod.string().nullish(),
+  "username": zod.string().nullish(),
   "userType": zod.enum(['personal', 'business', 'freelancer']),
   "businessName": zod.string().nullish(),
   "phone": zod.string().nullish()
@@ -47,6 +49,8 @@ export const LoginResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string(),
+  "username": zod.string().nullish(),
+  "accountNumber": zod.string().nullish(),
   "userType": zod.enum(['personal', 'business', 'freelancer']),
   "businessName": zod.string().nullish(),
   "phone": zod.string().nullish(),
@@ -75,6 +79,8 @@ export const GetMeResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string(),
+  "username": zod.string().nullish(),
+  "accountNumber": zod.string().nullish(),
   "userType": zod.enum(['personal', 'business', 'freelancer']),
   "businessName": zod.string().nullish(),
   "phone": zod.string().nullish(),
@@ -103,6 +109,8 @@ export const UpdateMeResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string(),
+  "username": zod.string().nullish(),
+  "accountNumber": zod.string().nullish(),
   "userType": zod.enum(['personal', 'business', 'freelancer']),
   "businessName": zod.string().nullish(),
   "phone": zod.string().nullish(),
@@ -112,6 +120,14 @@ export const UpdateMeResponse = zod.object({
   "taxId": zod.string().nullish(),
   "currency": zod.string().optional(),
   "createdAt": zod.coerce.date()
+})
+
+
+/**
+ * @summary Delete current user account
+ */
+export const DeleteMeResponse = zod.object({
+  "message": zod.string()
 })
 
 
@@ -399,6 +415,37 @@ export const WithdrawFromWalletBody = zod.object({
 
 export const WithdrawFromWalletResponse = zod.object({
   "message": zod.string()
+})
+
+
+/**
+ * @summary Look up a user by username or account number
+ */
+export const LookupWalletUserQueryParams = zod.object({
+  "identifier": zod.coerce.string()
+})
+
+export const LookupWalletUserResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "username": zod.string().nullish(),
+  "accountNumber": zod.string().nullish()
+})
+
+
+/**
+ * @summary Transfer funds to another user
+ */
+export const TransferFundsBody = zod.object({
+  "identifier": zod.string().describe('Recipient username or account number'),
+  "amount": zod.number(),
+  "description": zod.string().nullish()
+})
+
+export const TransferFundsResponse = zod.object({
+  "message": zod.string(),
+  "reference": zod.string(),
+  "recipientName": zod.string()
 })
 
 
@@ -755,6 +802,8 @@ export const ListAdminUsersResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string(),
+  "username": zod.string().nullish(),
+  "accountNumber": zod.string().nullish(),
   "userType": zod.enum(['personal', 'business', 'freelancer']),
   "businessName": zod.string().nullish(),
   "phone": zod.string().nullish(),
@@ -782,6 +831,8 @@ export const GetAdminUserResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string(),
+  "username": zod.string().nullish(),
+  "accountNumber": zod.string().nullish(),
   "userType": zod.enum(['personal', 'business', 'freelancer']),
   "businessName": zod.string().nullish(),
   "phone": zod.string().nullish(),
@@ -811,6 +862,8 @@ export const UpdateAdminUserResponse = zod.object({
   "id": zod.number(),
   "email": zod.string(),
   "name": zod.string(),
+  "username": zod.string().nullish(),
+  "accountNumber": zod.string().nullish(),
   "userType": zod.enum(['personal', 'business', 'freelancer']),
   "businessName": zod.string().nullish(),
   "phone": zod.string().nullish(),

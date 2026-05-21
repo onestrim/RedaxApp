@@ -131,6 +131,17 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteMe
+      tags: [auth]
+      summary: Delete current user account
+      responses:
+        "200":
+          description: Account deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageResponse"
 
   # ─── TRANSACTIONS ─────────────────────────────────────────────────────────
   /transactions:
@@ -414,6 +425,46 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/MessageResponse"
+
+  /wallet/lookup:
+    get:
+      operationId: lookupWalletUser
+      tags: [wallet]
+      summary: Look up a user by username or account number
+      parameters:
+        - in: query
+          name: identifier
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: User found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletLookupResponse"
+        "404":
+          description: Not found
+
+  /wallet/transfer:
+    post:
+      operationId: transferFunds
+      tags: [wallet]
+      summary: Transfer funds to another user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransferInput"
+      responses:
+        "200":
+          description: Transfer successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransferResponse"
 
   /wallet/history:
     get:
@@ -892,7 +943,7 @@ components:
     # ─── AUTH SCHEMAS ────────────────────────────────────────────────────────
     RegisterInput:
       type: object
-      required: [email, password, name, userType]
+      required: [email, password, userType]
       properties:
         email:
           type: string
@@ -901,7 +952,11 @@ components:
           type: string
           minLength: 8
         name:
-          type: string
+          type: ["string", "null"]
+        fullName:
+          type: ["string", "null"]
+        username:
+          type: ["string", "null"]
         userType:
           type: string
           enum: [personal, business, freelancer]
@@ -939,6 +994,10 @@ components:
           type: string
         name:
           type: string
+        username:
+          type: ["string", "null"]
+        accountNumber:
+          type: ["string", "null"]
         userType:
           type: string
           enum: [personal, business, freelancer]
@@ -975,6 +1034,42 @@ components:
           type: ["string", "null"]
         userType:
           type: ["string", "null"]
+
+    WalletLookupResponse:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        username:
+          type: ["string", "null"]
+        accountNumber:
+          type: ["string", "null"]
+
+    TransferInput:
+      type: object
+      required: [identifier, amount]
+      properties:
+        identifier:
+          type: string
+          description: Recipient username or account number
+        amount:
+          type: number
+        description:
+          type: ["string", "null"]
+
+    TransferResponse:
+      type: object
+      required: [message, reference, recipientName]
+      properties:
+        message:
+          type: string
+        reference:
+          type: string
+        recipientName:
+          type: string
 
     AdminUserUpdate:
       type: object

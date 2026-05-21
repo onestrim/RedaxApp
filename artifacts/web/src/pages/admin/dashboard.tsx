@@ -48,7 +48,7 @@ export default function AdminDashboardPage() {
                       <Icon className="h-4 w-4 text-primary" />
                     </div>
                     <div className="text-2xl font-bold" data-testid={`text-admin-${key}`}>
-                      {format((data as Record<string, number>)?.[key] ?? 0)}
+                      {format((data as unknown as Record<string, number>)?.[key] ?? 0)}
                     </div>
                   </>
                 )}

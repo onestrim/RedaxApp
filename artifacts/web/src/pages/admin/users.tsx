@@ -34,13 +34,13 @@ export default function AdminUsersPage() {
     toast({ title: "User deleted" });
   };
 
-  const toggleAdmin = async (id: number, isAdmin: boolean) => {
+  const toggleAdmin = async (id: number, isAdmin: boolean | undefined) => {
     await updateMutation.mutateAsync({ id, data: { isAdmin: !isAdmin } });
     queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
     toast({ title: !isAdmin ? "Admin granted" : "Admin revoked" });
   };
 
-  const toggleActive = async (id: number, isActive: boolean) => {
+  const toggleActive = async (id: number, isActive: boolean | undefined) => {
     await updateMutation.mutateAsync({ id, data: { isActive: !isActive } });
     queryClient.invalidateQueries({ queryKey: getListAdminUsersQueryKey() });
     toast({ title: !isActive ? "User activated" : "User deactivated" });
@@ -97,11 +97,11 @@ export default function AdminUsersPage() {
                       </div>
                       <div className="flex items-center gap-3 shrink-0">
                         <div className="flex flex-col gap-1 items-center text-xs text-muted-foreground">
-                          <Switch checked={u.isActive} onCheckedChange={() => toggleActive(u.id, u.isActive)} />
+                          <Switch checked={u.isActive ?? false} onCheckedChange={() => toggleActive(u.id, u.isActive)} />
                           <span>Active</span>
                         </div>
                         <div className="flex flex-col gap-1 items-center text-xs text-muted-foreground">
-                          <Switch checked={u.isAdmin} onCheckedChange={() => toggleAdmin(u.id, u.isAdmin)} />
+                          <Switch checked={u.isAdmin ?? false} onCheckedChange={() => toggleAdmin(u.id, u.isAdmin)} />
                           <span>Admin</span>
                         </div>
                         <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-destructive" onClick={() => handleDelete(u.id)}>

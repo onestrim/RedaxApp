@@ -47,7 +47,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen bg-sidebar flex flex-col items-center justify-center p-4">
       <div className="mb-8 text-center">
-        <span className="text-3xl font-bold text-primary tracking-tight">TaxTrackr</span>
+        <span className="text-3xl font-bold text-primary tracking-tight">Redax</span>
         <p className="text-sidebar-foreground/60 text-sm mt-1">Create your free account</p>
       </div>
       <Card className="w-full max-w-md shadow-xl">

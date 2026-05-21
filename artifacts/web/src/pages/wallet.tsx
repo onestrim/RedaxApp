@@ -53,7 +53,7 @@ export default function WalletPage() {
       <div className="space-y-6">
         <div>
           <h1 className="text-2xl font-bold">Wallet</h1>
-          <p className="text-muted-foreground text-sm">Manage your TaxTrackr balance</p>
+          <p className="text-muted-foreground text-sm">Manage your Redax balance</p>
         </div>
 
         {/* Balance Card */}
@@ -66,7 +66,7 @@ export default function WalletPage() {
             {isLoading ? <Skeleton className="h-14 w-48 bg-primary-foreground/10" /> : (
               <div className="text-5xl font-bold" data-testid="text-wallet-balance">{fmt(wallet?.balance ?? 0)}</div>
             )}
-            <p className="text-primary-foreground/60 text-sm mt-2">{wallet?.currency ?? "NGN"} · TaxTrackr Wallet</p>
+            <p className="text-primary-foreground/60 text-sm mt-2">{wallet?.currency ?? "NGN"} · Redax Wallet</p>
           </CardContent>
         </Card>
 

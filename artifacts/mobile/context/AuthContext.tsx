@@ -10,6 +10,7 @@ import {
   useLogout,
   useRegister,
   getGetMeQueryKey,
+  useDeleteMe,
 } from "@workspace/api-client-react";
 import type { User, LoginInput, RegisterInput } from "@workspace/api-client-react";
 
@@ -32,6 +33,7 @@ interface AuthContextValue {
   login: (data: LoginInput) => Promise<void>;
   register: (data: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -59,6 +61,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginMutation = useLogin();
   const registerMutation = useRegister();
   const logoutMutation = useLogout();
+  const deleteMeMutation = useDeleteMe();
 
   const handleLogin = async (data: LoginInput) => {
     const res = await loginMutation.mutateAsync({ data });
@@ -87,6 +90,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    try {
+      await deleteMeMutation.mutateAsync();
+    } finally {
+      await AsyncStorage.removeItem(TOKEN_KEY);
+      setToken(null);
+      queryClient.setQueryData(getGetMeQueryKey(), null);
+      router.replace("/auth/login");
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -97,6 +111,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login: handleLogin,
         register: handleRegister,
         logout: handleLogout,
+        deleteAccount: handleDeleteAccount,
       }}
     >
       {children}

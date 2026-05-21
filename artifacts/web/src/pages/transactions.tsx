@@ -31,15 +31,16 @@ export default function TransactionsPage() {
   const [page, setPage] = useState(1);
 
   const { data: categories } = useListCategories();
+  const txType = typeFilter !== "all" ? (typeFilter as import("@workspace/api-client-react").ListTransactionsType) : undefined;
   const { data, isLoading } = useListTransactions(
     {
-      type: typeFilter !== "all" ? typeFilter : undefined,
+      type: txType,
       month: monthFilter || undefined,
       search: search || undefined,
       page,
       limit: 20,
     },
-    { query: { queryKey: getListTransactionsQueryKey({ type: typeFilter !== "all" ? typeFilter : undefined, month: monthFilter || undefined, search: search || undefined, page, limit: 20 }) } }
+    { query: { queryKey: getListTransactionsQueryKey({ type: txType, month: monthFilter || undefined, search: search || undefined, page, limit: 20 }) } }
   );
 
   const deleteMutation = useDeleteTransaction();

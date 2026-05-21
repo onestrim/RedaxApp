@@ -41,7 +41,7 @@ export default function LoginScreen() {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Invalid credentials";
-      setError(msg.includes("401") ? "Invalid email or password" : msg);
+      setError(msg.includes("401") || msg.toLowerCase().includes("invalid") ? "Invalid email or password" : msg);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
     } finally {
       setLoading(false);
@@ -49,10 +49,7 @@ export default function LoginScreen() {
   };
 
   const s = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
+    container: { flex: 1, backgroundColor: colors.background },
     scroll: {
       flexGrow: 1,
       justifyContent: "center",
@@ -60,30 +57,18 @@ export default function LoginScreen() {
       paddingTop: insets.top + 20,
       paddingBottom: insets.bottom + 40,
     },
-    logoContainer: {
-      alignItems: "center",
-      marginBottom: 48,
-    },
+    logoContainer: { alignItems: "center", marginBottom: 48 },
     logoCircle: {
-      width: 72,
-      height: 72,
-      borderRadius: 20,
+      width: 80,
+      height: 80,
+      borderRadius: 24,
       backgroundColor: colors.primary,
       justifyContent: "center",
       alignItems: "center",
       marginBottom: 16,
     },
-    logoText: {
-      fontSize: 28,
-      fontFamily: "Inter_700Bold",
-      color: colors.foreground,
-    },
-    logoSub: {
-      fontSize: 14,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      marginTop: 4,
-    },
+    logoText: { fontSize: 32, fontFamily: "Inter_700Bold", color: colors.foreground },
+    logoSub: { fontSize: 14, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginTop: 4 },
     card: {
       backgroundColor: colors.card,
       borderRadius: colors.radius,
@@ -91,24 +76,9 @@ export default function LoginScreen() {
       borderWidth: 1,
       borderColor: colors.border,
     },
-    heading: {
-      fontSize: 22,
-      fontFamily: "Inter_700Bold",
-      color: colors.foreground,
-      marginBottom: 6,
-    },
-    subheading: {
-      fontSize: 14,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      marginBottom: 24,
-    },
-    label: {
-      fontSize: 13,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.foreground,
-      marginBottom: 6,
-    },
+    heading: { fontSize: 22, fontFamily: "Inter_700Bold", color: colors.foreground, marginBottom: 6 },
+    subheading: { fontSize: 14, fontFamily: "Inter_400Regular", color: colors.mutedForeground, marginBottom: 24 },
+    label: { fontSize: 13, fontFamily: "Inter_600SemiBold", color: colors.foreground, marginBottom: 6 },
     inputRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -119,27 +89,9 @@ export default function LoginScreen() {
       marginBottom: 16,
       paddingHorizontal: 12,
     },
-    input: {
-      flex: 1,
-      height: 48,
-      fontSize: 15,
-      fontFamily: "Inter_400Regular",
-      color: colors.foreground,
-    },
-    eye: {
-      padding: 8,
-    },
-    error: {
-      backgroundColor: "#fee2e2",
-      borderRadius: 8,
-      padding: 12,
-      marginBottom: 16,
-    },
-    errorText: {
-      color: "#dc2626",
-      fontSize: 13,
-      fontFamily: "Inter_500Medium",
-    },
+    input: { flex: 1, height: 48, fontSize: 15, fontFamily: "Inter_400Regular", color: colors.foreground },
+    error: { backgroundColor: "#fee2e2", borderRadius: 8, padding: 12, marginBottom: 16 },
+    errorText: { color: "#dc2626", fontSize: 13, fontFamily: "Inter_500Medium" },
     loginBtn: {
       backgroundColor: colors.primary,
       borderRadius: 12,
@@ -148,69 +100,31 @@ export default function LoginScreen() {
       alignItems: "center",
       marginTop: 4,
     },
-    loginBtnText: {
-      color: "#ffffff",
-      fontSize: 16,
-      fontFamily: "Inter_600SemiBold",
-    },
-    demoNote: {
-      marginTop: 16,
-      padding: 12,
-      backgroundColor: colors.secondary,
-      borderRadius: 8,
-    },
-    demoText: {
-      fontSize: 12,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-      textAlign: "center",
-      lineHeight: 18,
-    },
-    footer: {
-      flexDirection: "row",
-      justifyContent: "center",
-      marginTop: 24,
-    },
-    footerText: {
-      fontSize: 14,
-      fontFamily: "Inter_400Regular",
-      color: colors.mutedForeground,
-    },
-    footerLink: {
-      fontSize: 14,
-      fontFamily: "Inter_600SemiBold",
-      color: colors.primary,
-    },
+    loginBtnText: { color: "#ffffff", fontSize: 16, fontFamily: "Inter_600SemiBold" },
+    demoNote: { marginTop: 16, padding: 12, backgroundColor: colors.secondary, borderRadius: 8 },
+    demoText: { fontSize: 12, fontFamily: "Inter_400Regular", color: colors.mutedForeground, textAlign: "center", lineHeight: 18 },
+    footer: { flexDirection: "row", justifyContent: "center", marginTop: 24 },
+    footerText: { fontSize: 14, fontFamily: "Inter_400Regular", color: colors.mutedForeground },
+    footerLink: { fontSize: 14, fontFamily: "Inter_600SemiBold", color: colors.primary },
   });
 
   return (
     <View style={s.container}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-        style={{ flex: 1 }}
-      >
-        <ScrollView
-          contentContainerStyle={s.scroll}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           <View style={s.logoContainer}>
             <View style={s.logoCircle}>
-              <Feather name="shield" size={32} color="#ffffff" />
+              <Feather name="shield" size={36} color="#ffffff" />
             </View>
-            <Text style={s.logoText}>TaxTrackr</Text>
-            <Text style={s.logoSub}>Smart tax audit for Nigerians</Text>
+            <Text style={s.logoText}>Redax</Text>
+            <Text style={s.logoSub}>Smart finance for Nigerians</Text>
           </View>
 
           <View style={s.card}>
             <Text style={s.heading}>Welcome back</Text>
             <Text style={s.subheading}>Sign in to your account</Text>
 
-            {!!error && (
-              <View style={s.error}>
-                <Text style={s.errorText}>{error}</Text>
-              </View>
-            )}
+            {!!error && <View style={s.error}><Text style={s.errorText}>{error}</Text></View>}
 
             <Text style={s.label}>Email</Text>
             <View style={s.inputRow}>
@@ -223,7 +137,6 @@ export default function LoginScreen() {
                 onChangeText={setEmail}
                 keyboardType="email-address"
                 autoCapitalize="none"
-                autoComplete="email"
                 returnKeyType="next"
               />
             </View>
@@ -238,16 +151,11 @@ export default function LoginScreen() {
                 value={password}
                 onChangeText={setPassword}
                 secureTextEntry={!showPassword}
-                autoComplete="password"
                 returnKeyType="done"
                 onSubmitEditing={handleLogin}
               />
-              <Pressable style={s.eye} onPress={() => setShowPassword(p => !p)}>
-                <Feather
-                  name={showPassword ? "eye-off" : "eye"}
-                  size={18}
-                  color={colors.mutedForeground}
-                />
+              <Pressable style={{ padding: 8 }} onPress={() => setShowPassword(p => !p)}>
+                <Feather name={showPassword ? "eye-off" : "eye"} size={18} color={colors.mutedForeground} />
               </Pressable>
             </View>
 
@@ -256,17 +164,11 @@ export default function LoginScreen() {
               onPress={handleLogin}
               disabled={loading}
             >
-              {loading ? (
-                <ActivityIndicator color="#ffffff" />
-              ) : (
-                <Text style={s.loginBtnText}>Sign In</Text>
-              )}
+              {loading ? <ActivityIndicator color="#ffffff" /> : <Text style={s.loginBtnText}>Sign In</Text>}
             </Pressable>
 
             <View style={s.demoNote}>
-              <Text style={s.demoText}>
-                Demo: admin@taxtrackr.com{"\n"}Password: password123
-              </Text>
+              <Text style={s.demoText}>Admin demo: admin@taxtrackr.com / password{"\n"}User demo: adebayo@freelance.ng / password123</Text>
             </View>
           </View>
 

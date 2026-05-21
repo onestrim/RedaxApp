@@ -26,7 +26,12 @@ export interface RegisterInput {
   email: string;
   /** @minLength 8 */
   password: string;
-  name: string;
+  /** @nullable */
+  name?: string | null;
+  /** @nullable */
+  fullName?: string | null;
+  /** @nullable */
+  username?: string | null;
   userType: RegisterInputUserType;
   /** @nullable */
   businessName?: string | null;
@@ -52,6 +57,10 @@ export interface User {
   id: number;
   email: string;
   name: string;
+  /** @nullable */
+  username?: string | null;
+  /** @nullable */
+  accountNumber?: string | null;
   userType: UserUserType;
   /** @nullable */
   businessName?: string | null;
@@ -85,6 +94,29 @@ export interface UserUpdate {
   currency?: string | null;
   /** @nullable */
   userType?: string | null;
+}
+
+export interface WalletLookupResponse {
+  id: number;
+  name: string;
+  /** @nullable */
+  username?: string | null;
+  /** @nullable */
+  accountNumber?: string | null;
+}
+
+export interface TransferInput {
+  /** Recipient username or account number */
+  identifier: string;
+  amount: number;
+  /** @nullable */
+  description?: string | null;
+}
+
+export interface TransferResponse {
+  message: string;
+  reference: string;
+  recipientName: string;
 }
 
 export interface AdminUserUpdate {
@@ -571,6 +603,10 @@ export type GetTransactionSummaryParams = {
  * @nullable
  */
 month?: string | null;
+};
+
+export type LookupWalletUserParams = {
+identifier: string;
 };
 
 export type GetWalletHistoryParams = {

@@ -1,8 +1,9 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { User, LoginInput, RegisterInput } from "@workspace/api-client-react";
-import { useGetMe, getGetMeQueryKey, useLogin, useRegister, useLogout } from "@workspace/api-client-react";
+import { useGetMe, getGetMeQueryKey, useLogin, useRegister, useLogout, useDeleteMe } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
+import { useState } from "react";
 
 interface AuthContextType {
   user: User | null;
@@ -11,6 +12,7 @@ interface AuthContextType {
   login: (data: LoginInput) => Promise<void>;
   register: (data: RegisterInput) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
@@ -19,8 +21,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(localStorage.getItem("taxtrackr_token"));
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
-
-  // Custom fetch is configured to use token getter in App.tsx
 
   const { data: user, isLoading: isUserLoading } = useGetMe({
     query: {
@@ -33,6 +33,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginMutation = useLogin();
   const registerMutation = useRegister();
   const logoutMutation = useLogout();
+  const deleteMutation = useDeleteMe();
 
   const handleLogin = async (data: LoginInput) => {
     const res = await loginMutation.mutateAsync({ data });
@@ -61,6 +62,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    try {
+      await deleteMutation.mutateAsync();
+    } finally {
+      localStorage.removeItem("taxtrackr_token");
+      setToken(null);
+      queryClient.setQueryData(getGetMeQueryKey(), null);
+      setLocation("/login");
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -70,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         login: handleLogin,
         register: handleRegister,
         logout: handleLogout,
+        deleteAccount: handleDeleteAccount,
       }}
     >
       {children}
